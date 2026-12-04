@@ -1,14 +1,26 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { Logger } from '@nestjs/common';
+import { Logger } from 'nestjs-pino';
 import { ConfigService } from '@nestjs/config';
 import { AppConfiguration } from './config/app.configuration.js';
+import { applyMigrations } from './prisma/migrate.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
   const logger = app.get(Logger);
   app.useLogger(logger);
+
+  logger.log("Apply migrations");
+  try {
+    await applyMigrations();
+    logger.log("Migrations applied successfuly");
+  } catch (error) {
+    logger.error(
+      "Migrations not applied",
+      error instanceof Error ? error.message : String(error)
+    );
+  }
 
   const config = app.get(ConfigService);
   const configuration = config.getOrThrow<AppConfiguration>('app');

@@ -1,0 +1,14 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         Int @default(autoincrement()) @id
+  telegramId Int @map("telegram_id")
+  maxId      Int @map("max_id")
+}

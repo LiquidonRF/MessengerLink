@@ -5,5 +5,5 @@ export const appValidationSchema = Joi.object({
     NODE_ENV: Joi.string().valid('development', 'production').default('development'),
     LOG_LEVEL: Joi.string().valid('debug', 'warn', 'info', 'error').default('debug'),
 
-    MONGO_DATABASE_URL: Joi.string().required(),
+    DATABASE_URL: Joi.string().required(),
 })

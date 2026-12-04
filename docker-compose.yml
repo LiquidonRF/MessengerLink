@@ -1,0 +1,29 @@
+# For dev run
+services:
+  postgres:
+    container_name: messenger_link_postgres
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres # dev-only
+      POSTGRES_DB: messenger-link
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 2s
+
+  pgadmin:
+    container_name: messenger_link_pgadmin
+    image: dpage/pgadmin4:9.19.0
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com # dev-only
+      PGADMIN_DEFAULT_PASSWORD: admin # dev-only
+    ports:
+      - "8091:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
