@@ -1,8 +1,38 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { AppConfiguration } from './config/app.configuration.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  
+  const logger = app.get(Logger);
+  app.useLogger(logger);
+
+  const config = app.get(ConfigService);
+  const configuration = config.getOrThrow<AppConfiguration>('app');
+
+  if (configuration.nodeEnv === 'development') {
+    // Development run logic
+  }
+
+  const onSignal = (signal: NodeJS.Signals): void => {
+    logger.log(`Got signal: ${signal}: begin stop`);
+
+    void app.close().then(
+      () => process.exit(0),
+      (error: unknown) => {
+        logger.error(
+          `Stop ended with error: ${error instanceof Error ? error.message : String(error)}`,
+          error instanceof Error ? error.stack : undefined
+        )
+      }
+    )
+  };
+
+  process.once('SIGTERM', onSignal);
+  process.once('SIGINT', onSignal);
 }
-await bootstrap();
+
+void bootstrap();
