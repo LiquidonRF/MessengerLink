@@ -5,11 +5,21 @@ export const appValidationSchema = Joi.object({
     NODE_ENV: Joi.string().valid('development', 'production').default('development'),
     LOG_LEVEL: Joi.string().valid('debug', 'warn', 'info', 'error').default('debug'),
 
+    // --- Database (Postgres) ---
     DATABASE_URL: Joi.string().required(),
 
+    // --- Redis ---
     REDIS_URL: Joi.string().required(),
     REDIS_USER: Joi.string().allow('').default(''),
     REDIS_PASSWORD: Joi.string().allow('').default(''),
 
+    // --- Telegram ---
+    TELEGRAM_BOT_TOKEN: Joi.string().required(),
+    TELEGRAM_BOT_POLLING_UPDATE_LIMIT: Joi.number().min(1).max(100).default(100),
+    TELEGRAM_BOT_POLLING_TIMEOUT: Joi.number().min(1).default(30),
+    TELEGRAM_BOT_POLLING_DROP_PENDING: Joi.boolean().default(false),
+
+
+    // --- Shutdown ---
     SHUTDOWN_TIMEOUT_MS: Joi.number().min(5_000).required()
 })

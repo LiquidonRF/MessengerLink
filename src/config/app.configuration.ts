@@ -15,6 +15,18 @@ export interface AppConfiguration {
         pass?: string;
     }
 
+    bots: {
+        telegram: {
+            token: string;
+
+            pollingOptions: {
+                limit?: number;
+                timeout?: number;
+                dropPendingUpdates?: boolean;
+            }
+        }
+    }
+
     shutdown: {
         timeoutMs: number;
     }
@@ -37,6 +49,18 @@ export const appConfiguration = registerAs('app', (): AppConfiguration => {
             url: env.REDIS_URL ?? '',
             user: env.REDIS_USER || undefined,
             pass: env.REDIS_PASSWORD || undefined,
+        },
+
+        bots: {
+            telegram: {
+                token: env.TELEGRAM_BOT_TOKEN ?? '',
+
+                pollingOptions: {
+                    limit: env.TELEGRAM_BOT_POLLING_UPDATE_LIMIT ? Number(env.TELEGRAM_BOT_POLLING_UPDATE_LIMIT) : undefined,
+                    timeout: env.TELEGRAM_BOT_POLLING_TIMEOUT ? Number(env.TELEGRAM_BOT_POLLING_TIMEOUT) : undefined,
+                    dropPendingUpdates: env.TELEGRAM_BOT_POLLING_DROP_PENDING === 'true' || env.TELEGRAM_BOT_POLLING_DROP_PENDING === '1',
+                }
+            }
         },
 
         shutdown: {

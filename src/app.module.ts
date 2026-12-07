@@ -4,13 +4,15 @@ import { PrismaService } from './prisma/prisma.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { LoggerModule } from './logger/logger.module.js';
 import { RedisModule } from './redis/redis.module.js';
+import { TelegramModule } from './telegram/telegram.module.js';
 
 @Module({
   imports: [
     AppConfigModule,
     PrismaModule,
     LoggerModule,
-    RedisModule
+    RedisModule,
+    TelegramModule
   ],
   controllers: [],
   providers: [PrismaService],
