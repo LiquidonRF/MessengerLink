@@ -9,6 +9,12 @@ export interface AppConfiguration {
         url: string;
     }
 
+    redis: {
+        url: string;
+        user?: string;
+        pass?: string;
+    }
+
     shutdown: {
         timeoutMs: number;
     }
@@ -25,6 +31,12 @@ export const appConfiguration = registerAs('app', (): AppConfiguration => {
 
         database: {
             url: env.DATABASE_URL ?? '',
+        },
+
+        redis: {
+            url: env.REDIS_URL ?? '',
+            user: env.REDIS_USER || undefined,
+            pass: env.REDIS_PASSWORD || undefined,
         },
 
         shutdown: {

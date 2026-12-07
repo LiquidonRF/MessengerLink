@@ -7,5 +7,9 @@ export const appValidationSchema = Joi.object({
 
     DATABASE_URL: Joi.string().required(),
 
+    REDIS_URL: Joi.string().required(),
+    REDIS_USER: Joi.string().allow('').default(''),
+    REDIS_PASSWORD: Joi.string().allow('').default(''),
+
     SHUTDOWN_TIMEOUT_MS: Joi.number().min(5_000).required()
 })

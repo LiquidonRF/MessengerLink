@@ -3,12 +3,14 @@ import { AppConfigModule } from './config/config.module.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { LoggerModule } from './logger/logger.module.js';
+import { RedisModule } from './redis/redis.module.js';
 
 @Module({
   imports: [
     AppConfigModule,
     PrismaModule,
-    LoggerModule
+    LoggerModule,
+    RedisModule
   ],
   controllers: [],
   providers: [PrismaService],
