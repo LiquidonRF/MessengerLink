@@ -6,4 +6,6 @@ export const appValidationSchema = Joi.object({
     LOG_LEVEL: Joi.string().valid('debug', 'warn', 'info', 'error').default('debug'),
 
     DATABASE_URL: Joi.string().required(),
+
+    SHUTDOWN_TIMEOUT_MS: Joi.number().min(5_000).required()
 })

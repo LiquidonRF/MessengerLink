@@ -4,6 +4,7 @@ import { Logger } from 'nestjs-pino';
 import { ConfigService } from '@nestjs/config';
 import { AppConfiguration } from './config/app.configuration.js';
 import { applyMigrations } from './prisma/migrate.js';
+import { ShutdownManager } from './common/shutdown/shutdown.manager.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -29,22 +30,30 @@ async function bootstrap() {
     // Development run logic
   }
 
+  const shutdownManager = new ShutdownManager(
+    configuration.shutdown.timeoutMs,
+    logger
+  );
+  shutdownManager.register("main context", () => app.close());
+
   const onSignal = (signal: NodeJS.Signals): void => {
     logger.log(`Got signal: ${signal}: begin stop`);
-
-    void app.close().then(
+    void shutdownManager.shutdown().then(
       () => process.exit(0),
       (error: unknown) => {
         logger.error(
           `Stop ended with error: ${error instanceof Error ? error.message : String(error)}`,
           error instanceof Error ? error.stack : undefined
         )
+        process.exit(1);
       }
     )
   };
 
   process.once('SIGTERM', onSignal);
   process.once('SIGINT', onSignal);
+
+  app.listen(3000);
 }
 
 void bootstrap();
