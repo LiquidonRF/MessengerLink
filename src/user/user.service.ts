@@ -3,7 +3,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { AccountAlreadyCreatedError, AccountNotFoundError, MessengerType } from './types.js';
 import { Account, MessengerUser } from '../generated/prisma/client.js';
 import { randomBytes } from 'node:crypto';
-import { log } from 'node:console';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 
 @Injectable()
