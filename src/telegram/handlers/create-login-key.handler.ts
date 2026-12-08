@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Handler, OperationTrigger } from "./types.js";
-import { Bot } from "grammy";
+import { Bot, InlineKeyboard } from "grammy";
 import { UserService } from "../../user/user.service.js";
 import { replyUserError } from "./helpers.js";
 
@@ -31,7 +31,14 @@ export class CreateLoginKeyHandler implements Handler {
             } else {
                 try {
                     const loginKey = await this.userService.createLoginKey(account.id);
-                    await ctx.reply(`Login key created: ${loginKey}`);
+                    const keyboard = new InlineKeyboard()
+                        .copyText('Copy login key', loginKey);
+                    await ctx.reply(
+                        `Login key created: ${loginKey}`,
+                        {
+                            reply_markup: keyboard
+                        }
+                    );
                 } catch(error) {
                     await replyUserError(ctx, this.logger, error);
                 }
