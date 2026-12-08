@@ -4,6 +4,7 @@ import { TelegramService } from './telegram.service.js';
 import { BOT_HANDLERS, type Handler } from './handlers/types.js';
 import { BOT_HANDLER_CLASSES } from './handlers/index.js';
 import { UserModule } from '../user/user.module.js';
+import { BotStateStore } from './state/bot-state.store.js';
 
 export const handlersProvider: Provider = {
     provide: BOT_HANDLERS,
@@ -14,12 +15,13 @@ export const handlersProvider: Provider = {
 @Module({
     imports: [
         RedisModule,
-        UserModule
+        UserModule,
     ],
     providers: [
         TelegramService,
         ...BOT_HANDLER_CLASSES,
-        handlersProvider
+        handlersProvider,
+        BotStateStore,
     ]
 })
 export class TelegramModule {}

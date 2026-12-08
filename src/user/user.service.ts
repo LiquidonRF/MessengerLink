@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { AccountAlreadyCreatedError, MessengerType } from './types.js';
+import { AccountAlreadyCreatedError, AccountNotFoundError, MessengerType } from './types.js';
 import { Account, MessengerUser } from '../generated/prisma/client.js';
 import { randomBytes } from 'node:crypto';
+import { log } from 'node:console';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 
 @Injectable()
 export class UserService {
@@ -24,6 +26,14 @@ export class UserService {
         return await this.prisma.account.findUnique({
             where: {
                 id: messengerUser?.accountId
+            }
+        });
+    }
+
+    async getAccountByLoginKey(loginKey: string): Promise<Account | null> {
+        return await this.prisma.account.findUnique({
+            where: {
+                loginKey: loginKey
             }
         });
     }
@@ -58,6 +68,7 @@ export class UserService {
 
     async createLoginKey(accountId: number): Promise<string> {
         const loginKey = this.generateRandomLoginKey();
+        try {
         await this.prisma.account.update({
             where: {
                 id: accountId
@@ -66,8 +77,48 @@ export class UserService {
                 loginKey: loginKey
             }
         });
+        } catch(error) {
+            if (error instanceof PrismaClientKnownRequestError) {
+                if (error.code === 'P2025') {
+                    throw new AccountNotFoundError('Account not found');
+                }
+            }
+            throw error;
+        }
 
         return loginKey;
+    }
+
+    async login(loginKey: string, userId: number, messengerType: MessengerType): Promise<void> {
+        try {
+            await this.prisma.account.update({
+                where: {
+                    loginKey,
+                    messengerUsers: {
+                        none: {
+                            userId,
+                            messengerType: this.messengerTypeToId(messengerType),
+                        }
+                    }
+                },
+                data: {
+                    loginKey: null,
+                    messengerUsers: {
+                        create: {
+                            userId,
+                            messengerType: this.messengerTypeToId(messengerType),
+                        }
+                    }
+                }
+            });
+        } catch(error: unknown) {
+            if (error instanceof PrismaClientKnownRequestError) {
+                if (error.code === 'P2025') {
+                    throw new AccountNotFoundError('Account not found');
+                }
+            }
+            throw error;
+        }
     }
 
     private messengerTypeToId(type: MessengerType): number {

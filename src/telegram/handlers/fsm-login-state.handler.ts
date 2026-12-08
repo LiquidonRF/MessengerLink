@@ -1,0 +1,66 @@
+import { Injectable, Logger } from "@nestjs/common";
+import { Handler } from "./types.js";
+import { UserService } from "../../user/user.service.js";
+import { Bot } from "grammy";
+import { BOT_STATES, BotStateStore } from "../state/bot-state.store.js";
+import { replyUserError } from "./helpers.js";
+
+@Injectable()
+export class FsmLoginStateHandler implements Handler {
+    private readonly logger: Logger = new Logger(FsmLoginStateHandler.name);
+
+    constructor(
+        private readonly stateStore: BotStateStore,
+        private readonly userService: UserService
+    ) {}
+
+    register(bot: Bot): void {
+        bot.on('message', async (ctx, next) => {
+            const userCtx = ctx.from;
+            if (!userCtx) {
+                return next();
+            }
+
+            const state = await this.stateStore.get(userCtx.id);
+
+            if (!state) {
+                return next();
+            }
+
+            const text = ctx.message.text?.trim() ?? undefined;
+            if (!text) {
+                return next();
+            }
+
+            if (state === BOT_STATES.awaitingLoginKey) {
+                try {
+                    if (!this.validateLoginKey(text)) {
+                        await ctx.reply('Invalid login key. Write valid login key');
+                        return;
+                    }
+                    await this.userService.login(text, userCtx.id, 'Telegram');
+                    await this.stateStore.pop(userCtx.id);
+                    await ctx.reply('Successfuly logged in'); 
+                } catch (error) {
+                    await replyUserError(ctx, this.logger, error);
+                }
+                return;
+            }
+
+            return next();
+        });
+
+        this.logger.log('Telegram bot FsmLoginStateHandler registered');
+    }
+
+    private validateLoginKey(text: string): boolean {
+        if (text.length != 64) {
+            return false;
+        }
+
+        if (!/[0-9a-fA-F]+/.test(text)) {
+            return false;
+        }
+        return true;
+    }
+}
