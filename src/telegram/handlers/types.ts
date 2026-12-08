@@ -7,6 +7,7 @@ export interface Handler {
 export const BOT_HANDLERS = 'BOT_HANDLERS';
 
 export enum OperationTrigger {
-    Register = 'op:register',
-    Login = 'login'
+    Register = 'register',
+    Login = 'login',
+    CreateLoginKey = 'createloginkey',
 }

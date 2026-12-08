@@ -10,6 +10,7 @@ datasource db {
 model Account {
   id Int @default(autoincrement()) @id
   messengerUsers MessengerUser[]
+  loginKey String? @unique @db.VarChar(64)
 }
 
 model MessengerUser {

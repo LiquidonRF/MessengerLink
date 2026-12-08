@@ -2,11 +2,11 @@ import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nest
 import { ConfigService } from '@nestjs/config';
 import type { AppConfiguration, TypedConfigService } from '../config/app.configuration.js';
 import { Bot } from 'grammy';
-import { BOT_HANDLERS, Handler } from './handlers/types.js';
+import { BOT_HANDLERS, Handler, OperationTrigger } from './handlers/types.js';
 import { BotCommand } from 'grammy/types';
 
 const BOT_COMMANDS: BotCommand[] = [
-    
+    { command: OperationTrigger.CreateLoginKey, description: 'Creates new login key or returns created' }
 ];
 
 @Injectable()

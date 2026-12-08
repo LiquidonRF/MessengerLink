@@ -5,9 +5,10 @@ import { ConfigService } from '@nestjs/config';
 import { AppConfiguration } from './config/app.configuration.js';
 import { applyMigrations } from './prisma/migrate.js';
 import { ShutdownManager } from './common/shutdown/shutdown.manager.js';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   
   const logger = app.get(Logger);
   app.useLogger(logger);
@@ -29,6 +30,8 @@ async function bootstrap() {
   if (configuration.nodeEnv === 'development') {
     // Development run logic
   }
+
+  await app.init();
 
   const shutdownManager = new ShutdownManager(
     configuration.shutdown.timeoutMs,

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AccountAlreadyCreatedError, MessengerType } from './types.js';
 import { Account, MessengerUser } from '../generated/prisma/client.js';
+import { randomBytes } from 'node:crypto';
 
 @Injectable()
 export class UserService {
@@ -15,7 +16,16 @@ export class UserService {
                     messengerType: this.messengerTypeToId(messengerType)
                 }
             }
-        })
+        });
+    }
+
+    async getAccountById(userId: number, messengerType: MessengerType): Promise<Account | null> {
+        const messengerUser = await this.getMessengerUserById(userId, messengerType);
+        return await this.prisma.account.findUnique({
+            where: {
+                id: messengerUser?.accountId
+            }
+        });
     }
 
     async register(userId: number, messengerType: MessengerType): Promise<Account> {
@@ -46,6 +56,20 @@ export class UserService {
         return account;
     }
 
+    async createLoginKey(accountId: number): Promise<string> {
+        const loginKey = this.generateRandomLoginKey();
+        await this.prisma.account.update({
+            where: {
+                id: accountId
+            },
+            data: {
+                loginKey: loginKey
+            }
+        });
+
+        return loginKey;
+    }
+
     private messengerTypeToId(type: MessengerType): number {
         switch (type) {
             case 'Telegram':
@@ -55,5 +79,9 @@ export class UserService {
             default:
                 throw new Error('Invalid message type');
         }
+    }
+
+    private generateRandomLoginKey(): string {
+        return randomBytes(32).toString('hex');
     }
 }
