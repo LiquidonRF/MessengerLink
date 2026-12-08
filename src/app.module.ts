@@ -5,6 +5,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { LoggerModule } from './logger/logger.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { TelegramModule } from './telegram/telegram.module.js';
+import { UserModule } from './user/user.module.js';
 
 @Module({
   imports: [
@@ -12,7 +13,8 @@ import { TelegramModule } from './telegram/telegram.module.js';
     PrismaModule,
     LoggerModule,
     RedisModule,
-    TelegramModule
+    TelegramModule,
+    UserModule
   ],
   controllers: [],
   providers: [PrismaService],

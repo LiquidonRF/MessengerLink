@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { Handler } from "./types.js";
-import { Bot } from "grammy";
+import { Handler, OperationTrigger } from "./types.js";
+import { Bot, InlineKeyboard } from "grammy";
 
 const START_MESSAGE = `Welcome!`;
 
@@ -10,7 +10,16 @@ export class StartHandler implements Handler {
 
     register(bot: Bot): void {
         bot.command('start', async (ctx) => {
-            await ctx.reply(START_MESSAGE);
+            const keyboard = new InlineKeyboard()
+                .text('Register', OperationTrigger.Register).row()
+                .text('Login', OperationTrigger.Login);
+            
+            await ctx.reply(
+                START_MESSAGE,
+                {
+                    reply_markup: keyboard,
+                }
+            );
         });
 
         this.logger.log(`Telegram StartHandler registered`);

@@ -17,9 +17,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
     constructor(
         @Inject(ConfigService) private readonly config: TypedConfigService,
         @Inject(BOT_HANDLERS) private readonly handlers: Handler[]
-    ) {
-        console.log(handlers.length);
-    }
+    ) { }
     
     async onModuleInit() {
         const telegramConfig = this.config.get('app.bots.telegram', { infer: true });

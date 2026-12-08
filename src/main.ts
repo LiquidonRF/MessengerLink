@@ -52,8 +52,6 @@ async function bootstrap() {
 
   process.once('SIGTERM', onSignal);
   process.once('SIGINT', onSignal);
-
-  app.listen(3000);
 }
 
 void bootstrap();

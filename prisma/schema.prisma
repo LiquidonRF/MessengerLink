@@ -7,8 +7,17 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id         Int @default(autoincrement()) @id
-  telegramId Int @map("telegram_id")
-  maxId      Int @map("max_id")
+model Account {
+  id Int @default(autoincrement()) @id
+  messengerUsers MessengerUser[]
+}
+
+model MessengerUser {
+  id            Int    @default(autoincrement()) @id
+  userId        Int    
+  messengerType Int
+  account       Account @relation(fields: [accountId], references: [id])
+  accountId     Int
+
+  @@unique(name: "userMessengerId", [userId, messengerType])
 }
