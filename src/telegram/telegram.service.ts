@@ -1,9 +1,10 @@
-import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AppConfiguration, TypedConfigService } from '../config/app.configuration.js';
 import { Bot } from 'grammy';
 import { BOT_HANDLERS, Handler, OperationTrigger } from './handlers/types.js';
 import { BotCommand } from 'grammy/types';
+import { Logger } from 'nestjs-pino';
 
 const BOT_COMMANDS: BotCommand[] = [
     { command: OperationTrigger.CreateLoginKey, description: 'Creates new login key or returns created' }
@@ -11,16 +12,22 @@ const BOT_COMMANDS: BotCommand[] = [
 
 @Injectable()
 export class TelegramService implements OnModuleInit, OnModuleDestroy {
-    private readonly logger: Logger = new Logger(TelegramService.name);
+    private readonly logger: Logger;
     private bot?: Bot;
 
     constructor(
+        logger: Logger,
         @Inject(ConfigService) private readonly config: TypedConfigService,
         @Inject(BOT_HANDLERS) private readonly handlers: Handler[]
-    ) { }
+    ) {
+        this.logger = logger;
+    }
     
     async onModuleInit() {
         const telegramConfig = this.config.get('app.bots.telegram', { infer: true });
+        if (telegramConfig.disabled) {
+            return;
+        }
         const bot = new Bot(telegramConfig.token);
         
         bot.catch((error) => {
