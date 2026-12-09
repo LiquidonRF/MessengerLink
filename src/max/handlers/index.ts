@@ -1,0 +1,13 @@
+import { CreateLoginKeyHandler } from "./create-login-key.handler.js";
+import { FsmLoginStateHandler } from "./fsm-login-state.handler.js";
+import { LoginHandler } from "./login.handler.js";
+import { RegisterHandler } from "./register.handler.js";
+import { StartHandler } from "./start.handler.js";
+
+export const BOT_HANDLER_CLASSES = [
+    FsmLoginStateHandler,
+    StartHandler,
+    RegisterHandler,
+    LoginHandler,
+    CreateLoginKeyHandler,
+];

@@ -15,12 +15,21 @@ export const appValidationSchema = Joi.object({
 
     // --- Telegram ---
     TELEGRAM_BOT_TOKEN: Joi.string().required(),
+    TELEGRAM_BOT_DISABLED: Joi.boolean().default(false).required(),
 
     TELEGRAM_BOT_POLLING_UPDATE_LIMIT: Joi.number().min(1).max(100).default(100),
     TELEGRAM_BOT_POLLING_TIMEOUT: Joi.number().min(1).default(30),
     TELEGRAM_BOT_POLLING_DROP_PENDING: Joi.boolean().default(false),
 
     TELEGRAM_BOT_STATE_TTL: Joi.string().pattern(/^(\d+)\s*(ms|[smhd])?$/).default('1h'),
+
+    // --- Max ---
+    MAX_BOT_TOKEN: Joi.string().required(),
+    MAX_BOT_DISABLED: Joi.boolean().default(false).required(),
+
+    MAX_BOT_POLLING_RETRY: Joi.boolean().default('true'),
+
+    MAX_BOT_STATE_TTL: Joi.string().pattern(/^(\d+)\s*(ms|[smhd])?$/).default('1h'),
 
     // --- Shutdown ---
     SHUTDOWN_TIMEOUT_MS: Joi.number().min(5_000).required()

@@ -18,12 +18,26 @@ export interface AppConfiguration {
     bots: {
         telegram: {
             token: string;
+            disabled: boolean;
 
             pollingOptions: {
                 limit?: number;
                 timeout?: number;
                 dropPendingUpdates?: boolean;
             }
+
+            state: {
+                ttl?: string;
+            }
+        },
+
+        max: {
+            token: string;
+            disabled: boolean;
+
+            pollingOptions: {
+                retry?: boolean,
+            },
 
             state: {
                 ttl?: string;
@@ -58,6 +72,7 @@ export const appConfiguration = registerAs('app', (): AppConfiguration => {
         bots: {
             telegram: {
                 token: env.TELEGRAM_BOT_TOKEN ?? '',
+                disabled: env.TELEGRAM_BOT_DISABLED === 'true' || env.TELEGRAM_BOT_DISABLED === '1',
 
                 pollingOptions: {
                     limit: env.TELEGRAM_BOT_POLLING_UPDATE_LIMIT ? Number(env.TELEGRAM_BOT_POLLING_UPDATE_LIMIT) : undefined,
@@ -65,6 +80,19 @@ export const appConfiguration = registerAs('app', (): AppConfiguration => {
                     dropPendingUpdates: env.TELEGRAM_BOT_POLLING_DROP_PENDING === 'true' || env.TELEGRAM_BOT_POLLING_DROP_PENDING === '1',
                 },
                 
+                state: {
+                    ttl: env.TELEGRAM_BOT_STATE_TTL || undefined,
+                },
+            },
+
+            max: {
+                token: env.MAX_BOT_TOKEN ?? '',
+                disabled: env.MAX_BOT_DISABLED === 'true' || env.MAX_BOT_DISABLED === '1',
+
+                pollingOptions: {
+                    retry: env.MAX_BOT_POLLING_RETRY ? env.MAX_BOT_POLLING_RETRY === 'true' || env.MAX_BOT_POLLING_RETRY === '1' : undefined,
+                },
+
                 state: {
                     ttl: env.TELEGRAM_BOT_STATE_TTL || undefined,
                 },

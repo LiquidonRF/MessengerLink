@@ -6,6 +6,7 @@ import { LoggerModule } from './logger/logger.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { TelegramModule } from './telegram/telegram.module.js';
 import { UserModule } from './user/user.module.js';
+import { MaxModule } from './max/max.module.js';
 
 @Module({
   imports: [
@@ -14,7 +15,8 @@ import { UserModule } from './user/user.module.js';
     LoggerModule,
     RedisModule,
     TelegramModule,
-    UserModule
+    UserModule,
+    MaxModule
   ],
   controllers: [],
   providers: [PrismaService],
