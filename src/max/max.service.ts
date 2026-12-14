@@ -5,6 +5,7 @@ import type { AppConfiguration, TypedConfigService } from '../config/app.configu
 import { ConfigService } from '@nestjs/config';
 import { BotCommand } from '@maxhub/max-bot-api-client-ts/types';
 import { Logger } from 'nestjs-pino';
+import { closeMaxFetchAgent, maxFetch } from './lib/max-fetch.js';
 
 const BOT_COMMANDS: BotCommand[] = [
     { name: OperationTrigger.CreateLoginKey, description: 'Creates new login key or returns created' },
@@ -28,7 +29,11 @@ export class MaxService implements OnModuleInit, OnModuleDestroy {
         if (maxConfig.disabled) {
             return;
         }
-        const bot = new Bot(maxConfig.token);
+        const bot = new Bot(maxConfig.token, {
+            clientOptions: {
+                fetch: maxFetch,
+            },
+        });
 
         bot.catch((error: unknown) => {
             this.logger.error(
@@ -50,12 +55,14 @@ export class MaxService implements OnModuleInit, OnModuleDestroy {
 
     async onModuleDestroy() {
         if (!this.bot) {
+            await closeMaxFetchAgent();
             return;
         }
 
         try {
             this.bot.stopPolling();
         } catch {}
+        await closeMaxFetchAgent();
     }
 
     private startPolling(bot: Bot, pollingOptions: AppConfiguration['bots']['max']['pollingOptions']): void {
