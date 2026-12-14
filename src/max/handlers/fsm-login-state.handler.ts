@@ -38,7 +38,7 @@ export class FsmLoginStateHandler implements Handler {
                         await ctx.reply('Invalid login key. Write valid login key');
                         return;
                     }
-                    await this.userService.login(text, userCtx.user_id, 'Telegram');
+                    await this.userService.login(text, userCtx.user_id, 'Max');
                     await this.stateStore.pop(userCtx.user_id);
                     await ctx.reply('Successfuly logged in'); 
                 } catch (error) {

@@ -19,7 +19,7 @@ export class CreateLoginKeyHandler implements Handler {
                 return;
             }
 
-            const account = await this.userService.getAccountById(userCtx.user_id, 'Telegram');
+            const account = await this.userService.getAccountById(userCtx.user_id, 'Max');
             if (!account) {
                 await ctx.reply(`Please register or login before use this command`);
                 return;
