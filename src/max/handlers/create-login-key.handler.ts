@@ -26,7 +26,15 @@ export class CreateLoginKeyHandler implements Handler {
             }
 
             if (account.loginKey) {
-                await ctx.reply(`You already has login key: ${account.loginKey}`);
+                const keyboard = Keyboard.inlineKeyboard([
+                    [Keyboard.button.clipboard('Copy login key', account.loginKey)]
+                ]);
+                await ctx.reply(
+                    `You already has login key: ${account.loginKey}`,
+                    {
+                        attachments: [keyboard]
+                    }
+                );
                 return;
             } else {
                 try {
