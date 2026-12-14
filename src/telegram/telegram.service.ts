@@ -10,6 +10,7 @@ const BOT_COMMANDS: BotCommand[] = [
     { command: OperationTrigger.CreateLoginKey, description: 'Creates new login key or returns created' },
     { command: OperationTrigger.Cancel, description: 'Cancel current operation' },
     { command: OperationTrigger.Info, description: 'Show account info' },
+    { command: OperationTrigger.Login, description: 'Link this messenger to an account using a login key' },
 ];
 
 @Injectable()
