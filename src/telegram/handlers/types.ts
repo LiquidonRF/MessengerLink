@@ -11,4 +11,5 @@ export enum OperationTrigger {
     Login = 'login',
     CreateLoginKey = 'createloginkey',
     Cancel = 'cancel',
+    Info = 'info',
 }

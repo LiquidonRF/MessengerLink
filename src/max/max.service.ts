@@ -10,6 +10,7 @@ import { closeMaxFetchAgent, maxFetch } from './lib/max-fetch.js';
 const BOT_COMMANDS: BotCommand[] = [
     { name: OperationTrigger.CreateLoginKey, description: 'Creates new login key or returns created' },
     { name: OperationTrigger.Cancel, description: 'Cancel current operation' },
+    { name: OperationTrigger.Info, description: 'Show account info' },
 ];
 
 @Injectable()

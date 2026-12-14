@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { AccountAlreadyCreatedError, AccountNotFoundError, MessengerType } from './types.js';
+import { AccountAlreadyCreatedError, AccountInfo, AccountNotFoundError, MessengerType } from './types.js';
 import { Account, MessengerUser } from '../generated/prisma/client.js';
 import { randomBytes } from 'node:crypto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
@@ -35,6 +35,42 @@ export class UserService {
                 loginKey: loginKey
             }
         });
+    }
+
+    async getAccountInfo(userId: number, messengerType: MessengerType): Promise<AccountInfo | null> {
+        const messengerUser = await this.prisma.messengerUser.findUnique({
+            where: {
+                userMessengerId: {
+                    userId,
+                    messengerType: this.messengerTypeToId(messengerType),
+                },
+            },
+            select: {
+                accountId: true,
+                account: {
+                    select: {
+                        messengerUsers: {
+                            select: {
+                                userId: true,
+                                messengerType: true,
+                            },
+                        },
+                    },
+                },
+            },
+        });
+
+        if (!messengerUser) {
+            return null;
+        }
+
+        return {
+            accountId: messengerUser.accountId,
+            userMessengers: messengerUser.account.messengerUsers.map(({ userId, messengerType }) => ({
+                userId,
+                messengerType: this.messengerTypeFromId(messengerType),
+            })),
+        };
     }
 
     async register(userId: number, messengerType: MessengerType): Promise<Account> {
@@ -128,6 +164,17 @@ export class UserService {
                 return 1;
             default:
                 throw new Error('Invalid message type');
+        }
+    }
+
+    private messengerTypeFromId(type: number): MessengerType {
+        switch (type) {
+            case 0:
+                return 'Telegram';
+            case 1:
+                return 'Max';
+            default:
+                throw new Error('Invalid messenger type');
         }
     }
 

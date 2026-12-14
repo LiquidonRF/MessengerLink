@@ -9,6 +9,7 @@ import { Logger } from 'nestjs-pino';
 const BOT_COMMANDS: BotCommand[] = [
     { command: OperationTrigger.CreateLoginKey, description: 'Creates new login key or returns created' },
     { command: OperationTrigger.Cancel, description: 'Cancel current operation' },
+    { command: OperationTrigger.Info, description: 'Show account info' },
 ];
 
 @Injectable()
