@@ -20,6 +20,8 @@ export class CancelHandler implements Handler {
             }
 
             await this.stateStore.clear(userCtx.user_id);
-        })
+        });
+
+        this.logger.log('Max bot CancelHandler registered');
     }
 }

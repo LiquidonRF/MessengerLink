@@ -19,6 +19,8 @@ export class CancelHandler implements Handler {
             }
 
             await this.stateStore.clear(userCtx.id);
-        })
+        });
+
+        this.logger.log('Telegram bot CancelHandler registered');
     }
 }
