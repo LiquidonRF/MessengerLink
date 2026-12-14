@@ -10,6 +10,7 @@ export enum OperationTrigger {
     Register = 'register',
     Login = 'login',
     CreateLoginKey = 'createloginkey',
+    Cancel = 'cancel',
 }
 
 export interface UserCtx {
