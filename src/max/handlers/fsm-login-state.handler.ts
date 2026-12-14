@@ -21,6 +21,11 @@ export class FsmLoginStateHandler implements Handler {
                 return next();
             }
 
+            const chatId = ctx.chatId;
+            if (!chatId) {
+                return next();
+            }
+
             const state = await this.stateStore.get(userCtx.user_id);
 
             if (!state) {
@@ -38,7 +43,18 @@ export class FsmLoginStateHandler implements Handler {
                         await ctx.reply('Invalid login key. Write valid login key');
                         return;
                     }
-                    await this.userService.login(text, userCtx.user_id, 'Max');
+                    await this.userService.login(
+                        text,
+                        {
+                            userId: userCtx.user_id,
+                            messengerType: 'Max',
+                            chatId: chatId,
+                            username: userCtx.username === null ? undefined : userCtx.username,
+                            firstName: userCtx.first_name,
+                            lastName: userCtx.last_name,
+                            isBot: userCtx.is_bot,
+                        }
+                    );
                     await this.stateStore.pop(userCtx.user_id);
                     await ctx.reply('Successfuly logged in'); 
                 } catch (error) {

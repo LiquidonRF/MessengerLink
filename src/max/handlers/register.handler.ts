@@ -23,9 +23,28 @@ export class RegisterHandler implements Handler {
                 await ctx.reply('Cannot get your id( Try later');
                 return;
             }
+            const chatId = ctx.chatId;
+            if (!chatId) {
+                this.logger.warn(`Cannot get userId for user: ${userCtx.user_id}`);
+                await ctx.answerOnCallback({
+                    message: {
+                        text: 'Cannot get your chatId( Try later',
+                    }
+                });
+                await ctx.reply('Cannot get your chatId( Try later');
+                return;
+            }
             
             try {
-                await this.userService.register(userCtx.user_id, 'Max');
+                await this.userService.register({
+                    userId: userCtx.user_id,
+                    messengerType: 'Max',
+                    chatId: chatId,
+                    username: userCtx.username === null ? undefined : userCtx.username,
+                    firstName: userCtx.first_name,
+                    lastName: userCtx.last_name,
+                    isBot: userCtx.is_bot,
+                });
                 await ctx.answerOnCallback({
                     message: {
                         text: 'You successfuly registered and logged in)',

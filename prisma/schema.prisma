@@ -14,8 +14,13 @@ model Account {
 }
 
 model MessengerUser {
-  id            Int    @default(autoincrement()) @id
-  userId        Int    
+  id            Int     @default(autoincrement()) @id
+  userId        Int     @unique
+  chatId        Int
+  username      String?
+  isBot         Boolean
+  firstName     String
+  lastName      String?
   messengerType Int
   account       Account @relation(fields: [accountId], references: [id])
   accountId     Int

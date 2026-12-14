@@ -20,6 +20,10 @@ export class FsmLoginStateHandler implements Handler {
             if (!userCtx) {
                 return next();
             }
+            const chat = ctx.chat;
+            if (!chat) {
+                return next();
+            }
 
             const state = await this.stateStore.get(userCtx.id);
 
@@ -38,7 +42,18 @@ export class FsmLoginStateHandler implements Handler {
                         await ctx.reply('Invalid login key. Write valid login key');
                         return;
                     }
-                    await this.userService.login(text, userCtx.id, 'Telegram');
+                    await this.userService.login(
+                        text,
+                        {
+                            userId: userCtx.id,
+                            messengerType: 'Telegram',
+                            chatId: chat.id,
+                            username: userCtx.username,
+                            firstName: userCtx.first_name,
+                            lastName: userCtx.last_name,
+                            isBot: userCtx.is_bot,
+                        }
+                    );
                     await this.stateStore.pop(userCtx.id);
                     await ctx.reply('Successfuly logged in'); 
                 } catch (error) {

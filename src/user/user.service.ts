@@ -4,6 +4,7 @@ import { AccountAlreadyCreatedError, AccountInfo, AccountNotFoundError, Messenge
 import { Account, MessengerUser } from '../generated/prisma/client.js';
 import { randomBytes } from 'node:crypto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { RegisterDto } from './dto/register.dto.js';
 
 @Injectable()
 export class UserService {
@@ -73,23 +74,28 @@ export class UserService {
         };
     }
 
-    async register(userId: number, messengerType: MessengerType): Promise<Account> {
-        let user = await this.getMessengerUserById(userId, messengerType);
+    async register(dto: RegisterDto): Promise<Account> {
+        let user = await this.getMessengerUserById(dto.userId, dto.messengerType);
         if (user) {
             throw new AccountAlreadyCreatedError();
         }
-        const messengerTypeId = this.messengerTypeToId(messengerType);
+        const messengerTypeId = this.messengerTypeToId(dto.messengerType);
         const account = await this.prisma.account.create({
             data: {
                 messengerUsers: {
                     connectOrCreate: {
                         create: {
-                            userId,
+                            userId: dto.userId,
                             messengerType: messengerTypeId,
+                            chatId: dto.chatId,
+                            username: dto.username,
+                            firstName: dto.firstName,
+                            lastName: dto.lastName,
+                            isBot: dto.isBot
                         },
                         where: {
                             userMessengerId: {
-                                userId,
+                                userId: dto.userId,
                                 messengerType: messengerTypeId,
                             }
                         }
@@ -124,15 +130,16 @@ export class UserService {
         return loginKey;
     }
 
-    async login(loginKey: string, userId: number, messengerType: MessengerType): Promise<void> {
+    async login(loginKey: string, dto: RegisterDto): Promise<void> {
         try {
+            const messengerTypeId = this.messengerTypeToId(dto.messengerType);
             await this.prisma.account.update({
                 where: {
                     loginKey,
                     messengerUsers: {
                         none: {
-                            userId,
-                            messengerType: this.messengerTypeToId(messengerType),
+                            userId: dto.userId,
+                            messengerType: messengerTypeId,
                         }
                     }
                 },
@@ -140,8 +147,13 @@ export class UserService {
                     loginKey: null,
                     messengerUsers: {
                         create: {
-                            userId,
-                            messengerType: this.messengerTypeToId(messengerType),
+                            userId: dto.userId,
+                            messengerType: messengerTypeId,
+                            chatId: dto.chatId,
+                            username: dto.username,
+                            firstName: dto.firstName,
+                            lastName: dto.lastName,
+                            isBot: dto.isBot
                         }
                     }
                 }
