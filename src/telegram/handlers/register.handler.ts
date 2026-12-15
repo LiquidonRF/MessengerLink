@@ -21,7 +21,7 @@ export class RegisterHandler implements Handler {
             }
             const chat = ctx.chat;
             if (!chat) {
-                this.logger.warn(`Cannot get chatId for user: ${ctx.from.id}`);
+                this.logger.warn(`Cannot get chatId for user: ${userCtx.id}`);
                 await ctx.answerCallbackQuery('Cannot get your chatId( Try later');
                 await ctx.reply('Cannot get your chatId( Try later');
                 return;
