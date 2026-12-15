@@ -1,3 +1,4 @@
+import { AddChatHandler } from "./add-chat.handler.js";
 import { CancelHandler } from "./cancel.handler.js";
 import { CreateLoginKeyHandler } from "./create-login-key.handler.js";
 import { FsmLoginStateHandler } from "./fsm-login-state.handler.js";
@@ -12,4 +13,5 @@ export const BOT_HANDLER_CLASSES = [
     RegisterHandler,
     CreateLoginKeyHandler,
     InfoHandler,
+    AddChatHandler,
 ];

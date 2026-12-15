@@ -8,14 +8,16 @@ datasource db {
 }
 
 model Account {
-  id Int @default(autoincrement()) @id
+  id             Int             @default(autoincrement()) @id
   messengerUsers MessengerUser[]
-  loginKey String? @unique @db.VarChar(64)
+  chats          Chat[]
+  links          ChatLink[]
+  loginKey       String?         @unique @db.VarChar(64)
 }
 
 model MessengerUser {
   id            Int     @default(autoincrement()) @id
-  userId        Int     @unique
+  userId        Int     
   chatId        Int
   username      String?
   isBot         Boolean
@@ -26,4 +28,30 @@ model MessengerUser {
   accountId     Int
 
   @@unique(name: "userMessengerId", [userId, messengerType])
+}
+
+model Chat {
+  id            Int @default(autoincrement()) @id
+  chatId        Int
+  messengerType Int
+  isPrivate     Boolean
+  account       Account @relation(fields: [accountId], references: [id])
+  accountId     Int
+
+  sourceLinks ChatLink[] @relation("SourceChatLinks")
+  destinationLinks ChatLink[] @relation("DestinationChatLinks")
+
+  @@unique([chatId, messengerType, accountId])
+}
+
+model ChatLink {
+  id              Int @default(autoincrement()) @id
+  account         Account @relation(fields: [accountId], references: [id])
+  accountId       Int
+  sourceChat      Chat @relation("SourceChatLinks", fields: [sourceChatId], references: [id])
+  sourceChatId    Int
+  destinationChat Chat @relation("DestinationChatLinks", fields: [destinationChatId], references: [id])
+  destinationChatId Int
+
+  @@unique([accountId, sourceChatId, destinationChatId])
 }

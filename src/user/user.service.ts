@@ -5,6 +5,7 @@ import { Account, MessengerUser } from '../generated/prisma/client.js';
 import { randomBytes } from 'node:crypto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { RegisterDto } from './dto/register.dto.js';
+import { messengerTypeFromId, messengerTypeToId } from './helpers.js';
 
 @Injectable()
 export class UserService {
@@ -15,7 +16,7 @@ export class UserService {
             where: {
                 userMessengerId: {
                     userId,
-                    messengerType: this.messengerTypeToId(messengerType)
+                    messengerType: messengerTypeToId(messengerType)
                 }
             }
         });
@@ -43,7 +44,7 @@ export class UserService {
             where: {
                 userMessengerId: {
                     userId,
-                    messengerType: this.messengerTypeToId(messengerType),
+                    messengerType: messengerTypeToId(messengerType),
                 },
             },
             select: {
@@ -69,7 +70,7 @@ export class UserService {
             accountId: messengerUser.accountId,
             userMessengers: messengerUser.account.messengerUsers.map(({ userId, messengerType }) => ({
                 userId,
-                messengerType: this.messengerTypeFromId(messengerType),
+                messengerType: messengerTypeFromId(messengerType),
             })),
         };
     }
@@ -79,7 +80,7 @@ export class UserService {
         if (user) {
             throw new AccountAlreadyCreatedError();
         }
-        const messengerTypeId = this.messengerTypeToId(dto.messengerType);
+        const messengerTypeId = messengerTypeToId(dto.messengerType);
         const account = await this.prisma.account.create({
             data: {
                 messengerUsers: {
@@ -132,7 +133,7 @@ export class UserService {
 
     async login(loginKey: string, dto: RegisterDto): Promise<void> {
         try {
-            const messengerTypeId = this.messengerTypeToId(dto.messengerType);
+            const messengerTypeId = messengerTypeToId(dto.messengerType);
             await this.prisma.account.update({
                 where: {
                     loginKey,
@@ -165,28 +166,6 @@ export class UserService {
                 }
             }
             throw error;
-        }
-    }
-
-    private messengerTypeToId(type: MessengerType): number {
-        switch (type) {
-            case 'Telegram':
-                return 0;
-            case 'Max':
-                return 1;
-            default:
-                throw new Error('Invalid message type');
-        }
-    }
-
-    private messengerTypeFromId(type: number): MessengerType {
-        switch (type) {
-            case 0:
-                return 'Telegram';
-            case 1:
-                return 'Max';
-            default:
-                throw new Error('Invalid messenger type');
         }
     }
 

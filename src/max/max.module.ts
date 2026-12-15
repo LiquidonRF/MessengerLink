@@ -5,6 +5,7 @@ import { UserModule } from '../user/user.module.js';
 import { Handler, BOT_HANDLERS } from './handlers/types.js';
 import { BOT_HANDLER_CLASSES } from './handlers/index.js';
 import { BotStateStore } from './state/bot-state.store.js';
+import { LinkModule } from '../link/link.module.js';
 
 const botHandlersProvider: Provider = {
   provide: BOT_HANDLERS,
@@ -15,7 +16,8 @@ const botHandlersProvider: Provider = {
 @Module({
   imports: [
     RedisModule,
-    UserModule
+    UserModule,
+    LinkModule,
   ],
   providers: [
     MaxService,
