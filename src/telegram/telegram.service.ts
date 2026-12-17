@@ -12,6 +12,7 @@ const BOT_COMMANDS: BotCommand[] = [
     { command: OperationTrigger.Info, description: 'Show account info' },
     { command: OperationTrigger.Login, description: 'Link this messenger to an account using a login key' },
     { command: OperationTrigger.AddChat, description: 'Add chat to your account' },
+    { command: OperationTrigger.ChatsList, description: 'Show available chats' },
 ];
 
 @Injectable()

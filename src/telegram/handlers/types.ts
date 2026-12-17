@@ -13,4 +13,5 @@ export enum OperationTrigger {
     Cancel = 'cancel',
     Info = 'info',
     AddChat = 'addchat',
+    ChatsList = 'chatslist',
 }

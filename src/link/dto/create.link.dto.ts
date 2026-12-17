@@ -1,5 +1,8 @@
+import { MessengerType } from "../../user/types.js";
+
 export interface CreateLinkDto {
-    accountId: number;
-    fromChatId: number;
-    toChatId: number;
+    userId: number;
+    messengerType: MessengerType;
+    sourceChatId: number;
+    destinationChatId: number;
 }
